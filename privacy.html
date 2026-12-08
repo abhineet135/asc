@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy policy</title><link rel="stylesheet" href="style.css"><script src="config.js"></script></head>
+<body><main>
+<h1>Privacy policy of <span data-brand>ServiceOS</span></h1>
+<p class="muted small">Last updated: 8 December 2026</p>
+
+<p><span data-brand>ServiceOS</span> is an app that AC and appliance service centres in India use to run their work: service calls, engineers' visits, spare parts, bills and messages to their customers. This policy explains what data the app handles, why, and how it is protected. It follows India's Digital Personal Data Protection Act, 2023.</p>
+
+<h2>Who is responsible</h2>
+<p>Each service centre decides what customer data it enters and is responsible for it towards its customers. The developer of <span data-brand>ServiceOS</span> runs the app and its servers for the centres and is responsible for the logins and for keeping the data safe. <span data-contact></span></p>
+
+<h2>What data is handled</h2>
+<ul>
+<li><b>Logins of the centre's staff:</b> name, mobile number, role, and a PIN that is stored only as a one-way hash (nobody can read it back).</li>
+<li><b>Customers of the centre:</b> name, mobile number, address and, when the customer shares it, the location of their home; details of their appliances (model, serial number), complaints, visits, bills, photos of the work, ratings and replies to the centre's messages.</li>
+<li><b>Engineers' location:</b> only while an engineer is on duty and has agreed on screen. A notification shows the whole time. The location is used to show the engineer on the centre's map and, during a visit, to the customer through a private tracking link. It is not collected in the background or after duty ends.</li>
+<li><b>Engineers' expenses:</b> amounts, dates and photos of bills that the engineer adds.</li>
+<li><b>Notifications:</b> a notification address for each phone (from Google Firebase), used only to send the centre's own alerts.</li>
+<li><b>Technical data:</b> the app version and error information needed to keep the service working.</li>
+</ul>
+<p>The app has no advertising and does not sell or rent data to anyone. It does not use the contacts, files or camera of the phone on its own: a photo or a scanned code is taken only when a person taps the button for it.</p>
+
+<h2>Where the data is kept and how it is protected</h2>
+<ul>
+<li>The data is stored on Supabase servers in Mumbai, India, encrypted on disk.</li>
+<li>Every connection is encrypted (HTTPS only).</li>
+<li>On the phone, the centre's copy of the data and the login are encrypted with a key held by the Android Keystore.</li>
+<li>Each centre can see only its own data. Engineers' phones receive only their own jobs and those customers' details.</li>
+<li>The app can be locked with fingerprint, face or PIN, and blocks screenshots by default.</li>
+</ul>
+
+<h2>Who else handles data</h2>
+<ul>
+<li><b>Supabase</b> (database and file storage, Mumbai region).</li>
+<li><b>Google Firebase Cloud Messaging</b> (delivers notifications; receives the notification address and the notification text).</li>
+<li><b>Meta WhatsApp Business</b>, only for centres that switch on automatic WhatsApp messages (receives the customer's number and the message).</li>
+<li><b>Razorpay</b>, for the centre's subscription payment, made outside the app (the app does not store card or bank details).</li>
+<li><b>Google Play services</b> code scanner (works on the phone) and <b>OpenFreeMap</b> map tiles (receive only the map area being viewed).</li>
+</ul>
+
+<h2>How long data is kept</h2>
+<p>Data is kept while the centre uses the app. When a staff member deletes their account, their login and mobile number are removed at once; the centre keeps its work records (jobs, bills) as its business records. When a centre deletes its account, every phone is logged out at once and all its data is deleted for good after 7 days (the 7 days allow a mistake to be undone). Server backups are replaced within 7 days after that.</p>
+
+<h2>Your choices and rights</h2>
+<ul>
+<li>Staff can delete their own account in the app: <b>Setup › My account › Delete my account</b>. The ASC manager can delete the whole centre there too.</li>
+<li>Anyone, including a customer of a centre, can ask for their data to be shown, corrected or deleted on the <a href="delete.html">delete my data page</a>, or through the service centre.</li>
+<li>Location sharing and notifications can be switched off at any time in the phone's settings.</li>
+</ul>
+
+<h2>Children</h2>
+<p>The app is for businesses and is not meant for anyone under 18.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version is published on this page with a new date.</p>
+<footer data-contact></footer>
+</main>
+<script>
+document.querySelectorAll('[data-brand]').forEach(e => e.textContent = SITE.brand);
+document.querySelectorAll('[data-contact]').forEach(e => { if (SITE.contact) { e.textContent = 'Contact: '; const a = document.createElement('a'); a.href = 'mailto:' + SITE.contact; a.textContent = SITE.contact; e.appendChild(a); } });
+</script>
+</body></html>

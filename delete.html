@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delete my account and data</title><link rel="stylesheet" href="style.css"><script src="config.js"></script></head>
+<body><main>
+<h1>Delete my account and data</h1>
+<p>For <span data-brand>ServiceOS</span>, the app used by AC and appliance service centres.</p>
+
+<div class="card">
+<h2 style="margin-top:0">If you have a login</h2>
+<ol>
+<li>Open the app and go to <b>Setup</b>.</li>
+<li>Under <b>My account</b>, tap <b>Delete my account</b> and enter your PIN.</li>
+</ol>
+<p class="small">Your login and mobile number are removed at once. Jobs and bills you worked on stay with the service centre as its business records.</p>
+<p class="small">The <b>ASC manager</b> can delete the whole centre in the same place (<b>Delete this centre</b>): every phone is logged out at once and all of the centre's data (jobs, customers, bills, photos, logins) is deleted for good after 7 days.</p>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">Ask by this page</h2>
+<p class="small">If you cannot use the app, or you are a customer of a service centre, leave your mobile number. We call that number to confirm before deleting anything, usually within 7 days.</p>
+<form id="f" novalidate>
+<label for="phone">Mobile number</label>
+<input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" required maxlength="14" placeholder="98xxxxxxxx">
+<label for="note">What should be deleted? (optional)</label>
+<textarea id="note" name="note" rows="3" maxlength="500" placeholder="For example: my login at Cool Care Service Centre, or my details as a customer"></textarea>
+<p><button class="btn primary" type="submit">Send request</button></p>
+</form>
+<div id="msg" aria-live="polite"></div>
+</div>
+<p class="small"><a href="privacy.html">Privacy policy</a></p>
+<footer data-contact></footer>
+</main>
+<script>
+document.querySelectorAll('[data-brand]').forEach(e => e.textContent = SITE.brand);
+document.querySelectorAll('[data-contact]').forEach(e => { if (SITE.contact) { e.textContent = 'Contact: '; const a = document.createElement('a'); a.href = 'mailto:' + SITE.contact; a.textContent = SITE.contact; e.appendChild(a); } });
+document.getElementById('f').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const msg = document.getElementById('msg'), ph = document.getElementById('phone').value.replace(/\D/g, '').slice(-10);
+  if (!/^[6-9]\d{9}$/.test(ph)) { msg.innerHTML = '<div class="note bad">Enter a 10-digit Indian mobile number.</div>'; return; }
+  try {
+    const r = await fetch(SITE.url + '/rest/v1/rpc/request_deletion', { method: 'POST', headers: { apikey: SITE.key, 'Content-Type': 'application/json', ...(SITE.key.startsWith('eyJ') ? { Authorization: 'Bearer ' + SITE.key } : {}) },
+      body: JSON.stringify({ p_phone: ph, p_note: document.getElementById('note').value }) });
+    const j = r.ok ? await r.json() : null;
+    msg.innerHTML = j && j.ok ? '<div class="note ok">Request received. We will call ' + ph + ' to confirm before deleting.</div>' : '<div class="note bad">Could not send. Please try again.</div>';
+    if (j && j.ok) document.getElementById('f').reset();
+  } catch { msg.innerHTML = '<div class="note bad">No internet. Please try again.</div>'; }
+});
+</script>
+</body></html>

@@ -1,0 +1,31 @@
+:root{--ink:#14202e;--muted:#5b6b7c;--line:#dfe6ee;--bg:#f6f8fb;--card:#fff;--brand:#1d5bd6;--ok:#13795b;--warn:#a15c00;--bad:#b42318;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--ink:#e7edf4;--muted:#9fb0c2;--line:#263445;--bg:#0c141d;--card:#121c27;--brand:#7aa7ff;--ok:#4cc79a;--warn:#f0b35a;--bad:#ff8a80}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.45rem;line-height:1.25;margin:8px 0 6px}
+h2{font-size:1.1rem;margin:26px 0 6px}
+p,li{max-width:68ch}
+a{color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.big{font-size:1.25rem;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.note{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--brand) 10%,var(--card));margin:12px 0}
+.note.bad{background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.note.ok{background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+footer{margin-top:32px;font-size:.85rem;color:var(--muted)}
+#map{height:320px;border-radius:14px;border:1px solid var(--line);margin:14px 0;overflow:hidden;background:var(--card)}
+.status{display:flex;gap:12px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.eta{font-size:2rem;font-weight:700;line-height:1.1;margin:6px 0}
+.langs{float:right;font-size:.9rem}
+.langs button{background:none;border:0;color:var(--brand);font:inherit;cursor:pointer;padding:4px}

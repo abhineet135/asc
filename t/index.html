@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Engineer on the way</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<script src="../config.js"></script>
+</head>
+<body><main>
+<div class="langs"><button type="button" data-l="en">English</button> · <button type="button" data-l="hi">हिंदी</button></div>
+<p class="muted small" id="centre"></p>
+<div id="out" aria-live="polite"><p class="muted">…</p></div>
+<div id="map" hidden></div>
+<p class="small muted" id="upd"></p>
+<div id="call"></div>
+<footer id="foot"></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  const W = {
+    en: { title: 'Engineer on the way', onway: '{e} is on the way', onwayNo: 'Your engineer is on the way', by: 'Arriving around {t}', mins: 'About {n} min away ({km} km)',
+      noPos: 'Live location will show when the engineer\'s phone shares it.', arrived: '{e} has reached', arrivedNo: 'Your engineer has reached',
+      waiting: 'Your visit is booked. This page goes live when the engineer starts the trip.', done: 'Visit completed. Thank you!', cancelled: 'This visit was cancelled.',
+      expired: 'This link has expired.', bad: 'This link is not valid. Please check the message from your service centre.', net: 'No internet. Trying again…',
+      upd: 'Updated {t}', call: 'Call the service centre', job: 'Job {n}', engineer: 'Engineer', you: 'Your area', foot: 'Shared by {c} using {b}. Only people with this link can see it.' },
+    hi: { title: 'इंजीनियर रास्ते में', onway: '{e} रास्ते में हैं', onwayNo: 'आपके इंजीनियर रास्ते में हैं', by: 'लगभग {t} तक पहुँचेंगे', mins: 'लगभग {n} मिनट दूर ({km} किमी)',
+      noPos: 'इंजीनियर के फ़ोन से लोकेशन मिलते ही यहाँ दिखेगी।', arrived: '{e} पहुँच गए हैं', arrivedNo: 'आपके इंजीनियर पहुँच गए हैं',
+      waiting: 'आपकी विज़िट बुक है। इंजीनियर के निकलते ही यह पेज लाइव होगा।', done: 'विज़िट पूरी हुई। धन्यवाद!', cancelled: 'यह विज़िट रद्द हो गई।',
+      expired: 'इस लिंक की समय-सीमा ख़त्म हो गई।', bad: 'यह लिंक सही नहीं है। अपने सर्विस सेंटर का मैसेज देखें।', net: 'इंटरनेट नहीं है। फिर कोशिश हो रही है…',
+      upd: '{t} पर अपडेट', call: 'सर्विस सेंटर को कॉल करें', job: 'जॉब {n}', engineer: 'इंजीनियर', you: 'आपका इलाका', foot: '{c} ने {b} से शेयर किया। यह सिर्फ़ इस लिंक वाले लोग देख सकते हैं।' }
+  };
+  const q = new URLSearchParams(location.search);
+  let L = W[q.get('l')] ? q.get('l') : (navigator.language || '').startsWith('hi') ? 'hi' : 'en';
+  const tok = (location.hash || '').slice(1).toLowerCase();
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const t = (k, v) => (W[L][k] || W.en[k] || k).replace(/\{(\w+)\}/g, (m, x) => esc(v && v[x] != null ? v[x] : ''));
+  const time = ms => new Intl.DateTimeFormat(L === 'hi' ? 'hi-IN' : 'en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(ms);
+  let last = null, map = null, mEng = null, mDest = null, timer = 0;
+
+  function show(r) {
+    last = r; document.documentElement.lang = L; document.title = t('title');
+    const o = $('out'), m = $('map');
+    $('centre').textContent = r && r.centre ? r.centre + (r.no ? ' · ' + t('job', { n: r.no }).replace(/&amp;/g, '&') : '') : '';
+    $('upd').textContent = ''; $('call').innerHTML = '';
+    if (!r) { o.innerHTML = `<div class="note bad">${t('net')}</div>`; return; }
+    if (!r.ok) { o.innerHTML = `<div class="note bad">${t('bad')}</div>`; m.hidden = true; return; }
+    const e = r.engineer || '';
+    if (r.phone && /^\d{10}$/.test(String(r.phone).replace(/\D/g, '').slice(-10))) $('call').innerHTML = `<a class="btn" href="tel:+91${String(r.phone).replace(/\D/g, '').slice(-10)}">${t('call')}</a>`;
+    $('foot').innerHTML = r.centre ? t('foot', { c: r.centre, b: SITE.brand }) : '';
+    if (r.state === 'onway') {
+      const eta = r.mins ? `<p class="big">${t('mins', { n: r.mins, km: r.km })}</p>` : r.eta && r.eta > Date.now() - 3600e3 ? `<p class="eta">${t('by', { t: time(r.eta) })}</p>` : '';
+      o.innerHTML = `<div class="card"><div class="status"><span class="dot" aria-hidden="true"></span><h1>${e ? t('onway', { e }) : t('onwayNo')}</h1></div>${eta}${r.pos ? '' : `<p class="muted small">${t('noPos')}</p>`}</div>`;
+      if (r.pos) $('upd').textContent = t('upd', { t: time(r.pos.at) }).replace(/&amp;/g, '&');
+      drawMap(r);
+    } else {
+      m.hidden = true;
+      const k = { arrived: e ? 'arrived' : 'arrivedNo', waiting: 'waiting', done: 'done', cancelled: 'cancelled', expired: 'expired' }[r.state] || 'bad';
+      o.innerHTML = `<div class="card ${r.state === 'arrived' || r.state === 'done' ? 'note ok' : ''}"><h1>${t(k, { e })}</h1></div>`;
+    }
+  }
+  function drawMap(r) {
+    const m = $('map');
+    if (!r.pos || !window.maplibregl) { m.hidden = true; return; }
+    m.hidden = false;
+    const e = [r.pos.lng, r.pos.lat], d = r.dest ? [r.dest.lng, r.dest.lat] : null;
+    try {
+      if (!map) {
+        map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/positron', center: e, zoom: 14, attributionControl: { compact: true } });
+        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+        mEng = new maplibregl.Marker({ color: '#1d5bd6' }).setLngLat(e).setPopup(new maplibregl.Popup({ closeButton: false }).setText(r.engineer || t('engineer'))).addTo(map);
+        if (d) mDest = new maplibregl.Marker({ color: '#13795b' }).setLngLat(d).setPopup(new maplibregl.Popup({ closeButton: false }).setText(t('you'))).addTo(map);
+        if (d) map.fitBounds([[Math.min(e[0], d[0]), Math.min(e[1], d[1])], [Math.max(e[0], d[0]), Math.max(e[1], d[1])]], { padding: 60, maxZoom: 15, duration: 0 });
+      } else {
+        mEng.setLngLat(e);
+        if (d && !mDest) mDest = new maplibregl.Marker({ color: '#13795b' }).setLngLat(d).addTo(map);
+        if (!map.getBounds().contains(e)) map.easeTo({ center: e });
+      }
+    } catch { m.hidden = true; }
+  }
+  async function load() {
+    clearTimeout(timer);
+    if (!/^[0-9a-f]{32}$/.test(tok)) { show({ ok: false }); return; }
+    let r = null;
+    try {
+      const res = await fetch(SITE.url + '/rest/v1/rpc/track_job', { method: 'POST', cache: 'no-store',
+        headers: { apikey: SITE.key, 'Content-Type': 'application/json', ...(SITE.key.startsWith('eyJ') ? { Authorization: 'Bearer ' + SITE.key } : {}) },
+        body: JSON.stringify({ p_token: tok }) });
+      if (res.ok) r = await res.json();
+    } catch { r = null; }
+    show(r);
+    if (!r || (r.ok && ['onway', 'waiting', 'arrived'].includes(r.state))) timer = setTimeout(load, r && r.state === 'onway' ? 15000 : 45000);
+  }
+  document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { L = b.dataset.l; if (last !== undefined) show(last); }));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+  window.addEventListener('load', load);
+})();
+</script>
+</body></html>
