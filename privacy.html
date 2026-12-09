@@ -3,7 +3,7 @@
 <title>Privacy policy</title><link rel="stylesheet" href="style.css"><script src="config.js"></script></head>
 <body><main>
 <h1>Privacy policy of <span data-brand>ServiceOS</span></h1>
-<p class="muted small">Last updated: 8 December 2026</p>
+<p class="muted small">Last updated: 9 December 2026</p>
 
 <p><span data-brand>ServiceOS</span> is an app that AC and appliance service centres in India use to run their work: service calls, engineers' visits, spare parts, bills and messages to their customers. This policy explains what data the app handles, why, and how it is protected. It follows India's Digital Personal Data Protection Act, 2023.</p>
 
@@ -13,6 +13,7 @@
 <h2>What data is handled</h2>
 <ul>
 <li><b>Logins of the centre's staff:</b> name, mobile number, role, and a PIN that is stored only as a one-way hash (nobody can read it back).</li>
+<li><b>Registration of a centre:</b> the centre's name and GST number (GSTIN), and the ASC manager's name, mobile number and email. The GSTIN is checked with a GST verification service, which returns the business's registered name, status and address; the mobile number and email are confirmed with one-time codes, kept only as one-way hashes and deleted when registration is complete. One centre can be registered per GSTIN.</li>
 <li><b>Customers of the centre:</b> name, mobile number, address and, when the customer shares it, the location of their home; details of their appliances (model, serial number), complaints, visits, bills, photos of the work, ratings and replies to the centre's messages.</li>
 <li><b>Engineers' location:</b> only while an engineer is on duty and has agreed on screen. A notification shows the whole time. The location is used to show the engineer on the centre's map and, during a visit, to the customer through a private tracking link. It is not collected in the background or after duty ends.</li>
 <li><b>Engineers' expenses:</b> amounts, dates and photos of bills that the engineer adds.</li>
@@ -37,6 +38,8 @@
 <li><b>Google Firebase Cloud Messaging</b> (delivers notifications; receives the notification address and the notification text).</li>
 <li><b>Meta WhatsApp Business</b>, only for centres that switch on automatic WhatsApp messages (receives the customer's number and the message).</li>
 <li><b>Razorpay</b>, for the centre's subscription payment, made outside the app (the app does not store card or bank details).</li>
+<li><b>Cashfree Payments</b> (GST verification: receives the GSTIN of a centre that registers).</li>
+<li><b>Meta (WhatsApp)</b> and <b>Resend</b> (deliver the one-time registration codes: receive the mobile number or email and the code).</li>
 <li><b>Google Play services</b> code scanner (works on the phone) and <b>OpenFreeMap</b> map tiles (receive only the map area being viewed).</li>
 </ul>
 
