@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://wmjqzqjhragtjrgkfnui.supabase.co; img-src data:">
+<title>Book a service</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--text:#14181f;--muted:#5d6675;--line:#d9dde4;--brand:#0b6bcb;--bad:#b3261e;--ok:#1b7f3b}
+@media (prefers-color-scheme:dark){:root{--bg:#11141a;--panel:#1a1f27;--text:#eef1f5;--muted:#a3acba;--line:#2d3440;--brand:#5aa8f5;--bad:#f2867e;--ok:#6bd48f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+h1{font-size:1.35rem;margin:0 0 4px}.centre{color:var(--brand);font-weight:600;margin:0 0 6px}.muted{color:var(--muted);font-size:.92rem}
+label{display:block;margin:14px 0 4px;font-weight:600;font-size:.95rem}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit}
+textarea{min-height:80px;resize:vertical}
+.needs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.needs label{margin:0;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;cursor:pointer}
+.needs input{width:auto}
+button{margin-top:18px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button[disabled]{opacity:.6}
+.err{color:var(--bad);margin-top:10px;min-height:1.2em}.ok{color:var(--ok)}
+.top{display:flex;justify-content:flex-end;margin-bottom:10px}.top select{width:auto;padding:6px 10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><select id="lang" aria-label="Language"></select></div>
+<div class="card">
+ <p class="centre" id="centre"></p>
+ <h1 data-t="title"></h1>
+ <p class="muted" id="sub" data-t="sub"></p>
+ <form id="f" class="hide" novalidate>
+  <label for="name" data-t="name"></label><input id="name" maxlength="60" autocomplete="name">
+  <label for="phone" data-t="phone"></label><input id="phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel">
+  <label for="area" data-t="area"></label><input id="area" maxlength="60">
+  <label for="address" data-t="address"></label><textarea id="address" maxlength="200" autocomplete="street-address"></textarea>
+  <label data-t="need"></label>
+  <div class="needs" id="needs"></div>
+  <label for="note" data-t="note"></label><textarea id="note" maxlength="300"></textarea>
+  <button id="send" data-t="send"></button>
+  <p class="err" id="err" role="alert"></p>
+  <p class="muted" data-t="privacy"></p>
+ </form>
+ <p class="err" id="off"></p>
+ <p class="ok hide" id="done"></p>
+</div>
+</main>
+<script>
+(() => {
+'use strict';
+const URL_ = 'https://wmjqzqjhragtjrgkfnui.supabase.co', KEY = 'sb_publishable_eITdchvxmvjXq3zoihJ33A_-7y1f99-';
+const TX = {"en": {"title": "Book a service", "sub": "Fill this in and the service centre will call you to fix a time.", "name": "Your name", "phone": "Mobile number", "area": "Area or locality", "address": "Full address", "need": "What do you need?", "n_repair": "Repair (not working)", "n_service": "Service or cleaning", "n_install": "Installation", "n_amc": "AMC visit", "note": "Anything else (brand, model, problem)", "send": "Send request", "sending": "Sending…", "done": "Request sent", "doneSub": "The service centre will call you soon. You can close this page.", "off": "This booking link is not active. Please call the service centre.", "e_name": "Please type your name.", "e_phone": "Please type a 10-digit mobile number.", "e_address": "Please type your area or address.", "e_need": "Please choose what you need.", "e_busy": "Too many requests today. Please call the service centre.", "e_net": "Could not send. Check the internet and try again.", "privacy": "Your details go only to this service centre, to contact you about this booking."}, "hi": {"title": "सर्विस बुक करें", "sub": "यह भरें, सर्विस सेंटर आपको समय तय करने के लिए कॉल करेगा।", "name": "आपका नाम", "phone": "मोबाइल नंबर", "area": "एरिया या मोहल्ला", "address": "पूरा पता", "need": "आपको क्या चाहिए?", "n_repair": "रिपेयर (काम नहीं कर रहा)", "n_service": "सर्विस या सफ़ाई", "n_install": "इंस्टॉलेशन", "n_amc": "AMC विज़िट", "note": "और कुछ (ब्रांड, मॉडल, समस्या)", "send": "अनुरोध भेजें", "sending": "भेज रहे हैं…", "done": "अनुरोध भेज दिया", "doneSub": "सर्विस सेंटर जल्द आपको कॉल करेगा। आप यह पेज बंद कर सकते हैं।", "off": "यह बुकिंग लिंक चालू नहीं है। कृपया सर्विस सेंटर को कॉल करें।", "e_name": "कृपया अपना नाम लिखें।", "e_phone": "कृपया 10 अंकों का मोबाइल नंबर लिखें।", "e_address": "कृपया एरिया या पता लिखें।", "e_need": "कृपया चुनें कि क्या चाहिए।", "e_busy": "आज बहुत अनुरोध आ चुके हैं। कृपया सर्विस सेंटर को कॉल करें।", "e_net": "भेजा नहीं जा सका। इंटरनेट देखकर फिर कोशिश करें।", "privacy": "आपकी जानकारी सिर्फ़ इसी सर्विस सेंटर को जाती है, इस बुकिंग के लिए संपर्क करने को।"}, "mr": {"title": "सर्व्हिस बुक करा", "sub": "हे भरा, सर्व्हिस सेंटर वेळ ठरवण्यासाठी तुम्हाला कॉल करेल.", "name": "तुमचे नाव", "phone": "मोबाइल नंबर", "area": "भाग किंवा परिसर", "address": "पूर्ण पत्ता", "need": "तुम्हाला काय हवे आहे?", "n_repair": "दुरुस्ती (चालत नाही)", "n_service": "सर्व्हिस किंवा साफसफाई", "n_install": "इन्स्टॉलेशन", "n_amc": "AMC भेट", "note": "आणखी काही (ब्रँड, मॉडेल, समस्या)", "send": "विनंती पाठवा", "sending": "पाठवत आहे…", "done": "विनंती पाठवली", "doneSub": "सर्व्हिस सेंटर लवकरच तुम्हाला कॉल करेल. तुम्ही हे पान बंद करू शकता.", "off": "ही बुकिंग लिंक चालू नाही. कृपया सर्व्हिस सेंटरला कॉल करा.", "e_name": "कृपया तुमचे नाव लिहा.", "e_phone": "कृपया 10 अंकी मोबाइल नंबर लिहा.", "e_address": "कृपया भाग किंवा पत्ता लिहा.", "e_need": "कृपया काय हवे ते निवडा.", "e_busy": "आज खूप विनंत्या आल्या आहेत. कृपया सर्व्हिस सेंटरला कॉल करा.", "e_net": "पाठवता आले नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.", "privacy": "तुमची माहिती फक्त या सर्व्हिस सेंटरला जाते, या बुकिंगबद्दल संपर्कासाठी."}, "pa": {"title": "ਸਰਵਿਸ ਬੁੱਕ ਕਰੋ", "sub": "ਇਹ ਭਰੋ, ਸਰਵਿਸ ਸੈਂਟਰ ਸਮਾਂ ਤੈਅ ਕਰਨ ਲਈ ਤੁਹਾਨੂੰ ਕਾਲ ਕਰੇਗਾ।", "name": "ਤੁਹਾਡਾ ਨਾਮ", "phone": "ਮੋਬਾਈਲ ਨੰਬਰ", "area": "ਇਲਾਕਾ ਜਾਂ ਮੁਹੱਲਾ", "address": "ਪੂਰਾ ਪਤਾ", "need": "ਤੁਹਾਨੂੰ ਕੀ ਚਾਹੀਦਾ ਹੈ?", "n_repair": "ਰਿਪੇਅਰ (ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ)", "n_service": "ਸਰਵਿਸ ਜਾਂ ਸਫ਼ਾਈ", "n_install": "ਇੰਸਟਾਲੇਸ਼ਨ", "n_amc": "AMC ਵਿਜ਼ਿਟ", "note": "ਹੋਰ ਕੁਝ (ਬ੍ਰਾਂਡ, ਮਾਡਲ, ਸਮੱਸਿਆ)", "send": "ਬੇਨਤੀ ਭੇਜੋ", "sending": "ਭੇਜ ਰਹੇ ਹਾਂ…", "done": "ਬੇਨਤੀ ਭੇਜ ਦਿੱਤੀ", "doneSub": "ਸਰਵਿਸ ਸੈਂਟਰ ਜਲਦੀ ਤੁਹਾਨੂੰ ਕਾਲ ਕਰੇਗਾ। ਤੁਸੀਂ ਇਹ ਪੰਨਾ ਬੰਦ ਕਰ ਸਕਦੇ ਹੋ।", "off": "ਇਹ ਬੁਕਿੰਗ ਲਿੰਕ ਚਾਲੂ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਸਰਵਿਸ ਸੈਂਟਰ ਨੂੰ ਕਾਲ ਕਰੋ।", "e_name": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਨਾਮ ਲਿਖੋ।", "e_phone": "ਕਿਰਪਾ ਕਰਕੇ 10 ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ ਨੰਬਰ ਲਿਖੋ।", "e_address": "ਕਿਰਪਾ ਕਰਕੇ ਇਲਾਕਾ ਜਾਂ ਪਤਾ ਲਿਖੋ।", "e_need": "ਕਿਰਪਾ ਕਰਕੇ ਚੁਣੋ ਕਿ ਕੀ ਚਾਹੀਦਾ ਹੈ।", "e_busy": "ਅੱਜ ਬਹੁਤ ਬੇਨਤੀਆਂ ਆ ਚੁੱਕੀਆਂ ਹਨ। ਕਿਰਪਾ ਕਰਕੇ ਸਰਵਿਸ ਸੈਂਟਰ ਨੂੰ ਕਾਲ ਕਰੋ।", "e_net": "ਭੇਜਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਦੇਖ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।", "privacy": "ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਸਿਰਫ਼ ਇਸੇ ਸਰਵਿਸ ਸੈਂਟਰ ਨੂੰ ਜਾਂਦੀ ਹੈ, ਇਸ ਬੁਕਿੰਗ ਬਾਰੇ ਸੰਪਰਕ ਲਈ।"}, "gu": {"title": "સર્વિસ બુક કરો", "sub": "આ ભરો, સર્વિસ સેન્ટર સમય નક્કી કરવા તમને કૉલ કરશે.", "name": "તમારું નામ", "phone": "મોબાઇલ નંબર", "area": "વિસ્તાર કે મહોલ્લો", "address": "પૂરું સરનામું", "need": "તમારે શું જોઈએ છે?", "n_repair": "રિપેર (કામ નથી કરતું)", "n_service": "સર્વિસ કે સફાઈ", "n_install": "ઇન્સ્ટોલેશન", "n_amc": "AMC મુલાકાત", "note": "બીજું કંઈ (બ્રાન્ડ, મોડેલ, સમસ્યા)", "send": "વિનંતી મોકલો", "sending": "મોકલી રહ્યા છીએ…", "done": "વિનંતી મોકલી", "doneSub": "સર્વિસ સેન્ટર જલદી તમને કૉલ કરશે. તમે આ પાનું બંધ કરી શકો છો.", "off": "આ બુકિંગ લિંક ચાલુ નથી. કૃપા કરી સર્વિસ સેન્ટરને કૉલ કરો.", "e_name": "કૃપા કરી તમારું નામ લખો.", "e_phone": "કૃપા કરી 10 અંકનો મોબાઇલ નંબર લખો.", "e_address": "કૃપા કરી વિસ્તાર કે સરનામું લખો.", "e_need": "કૃપા કરી શું જોઈએ તે પસંદ કરો.", "e_busy": "આજે ઘણી વિનંતીઓ આવી છે. કૃપા કરી સર્વિસ સેન્ટરને કૉલ કરો.", "e_net": "મોકલી શકાયું નહીં. ઇન્ટરનેટ તપાસી ફરી પ્રયાસ કરો.", "privacy": "તમારી વિગતો ફક્ત આ સર્વિસ સેન્ટરને જાય છે, આ બુકિંગ માટે સંપર્ક કરવા."}, "bn": {"title": "সার্ভিস বুক করুন", "sub": "এটি পূরণ করুন, সময় ঠিক করতে সার্ভিস সেন্টার আপনাকে ফোন করবে।", "name": "আপনার নাম", "phone": "মোবাইল নম্বর", "area": "এলাকা বা পাড়া", "address": "পুরো ঠিকানা", "need": "আপনার কী দরকার?", "n_repair": "মেরামত (কাজ করছে না)", "n_service": "সার্ভিস বা পরিষ্কার", "n_install": "ইনস্টলেশন", "n_amc": "AMC ভিজিট", "note": "আর কিছু (ব্র্যান্ড, মডেল, সমস্যা)", "send": "অনুরোধ পাঠান", "sending": "পাঠানো হচ্ছে…", "done": "অনুরোধ পাঠানো হয়েছে", "doneSub": "সার্ভিস সেন্টার শীঘ্রই আপনাকে ফোন করবে। আপনি এই পেজ বন্ধ করতে পারেন।", "off": "এই বুকিং লিংক চালু নেই। দয়া করে সার্ভিস সেন্টারে ফোন করুন।", "e_name": "দয়া করে আপনার নাম লিখুন।", "e_phone": "দয়া করে 10 সংখ্যার মোবাইল নম্বর লিখুন।", "e_address": "দয়া করে এলাকা বা ঠিকানা লিখুন।", "e_need": "দয়া করে কী দরকার বেছে নিন।", "e_busy": "আজ অনেক অনুরোধ এসেছে। দয়া করে সার্ভিস সেন্টারে ফোন করুন।", "e_net": "পাঠানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "privacy": "আপনার তথ্য শুধু এই সার্ভিস সেন্টারে যায়, এই বুকিং নিয়ে যোগাযোগের জন্য।"}, "as": {"title": "চাৰ্ভিচ বুক কৰক", "sub": "এইখন পূৰণ কৰক, সময় ঠিক কৰিবলৈ চাৰ্ভিচ চেণ্টাৰে আপোনাক ফোন কৰিব।", "name": "আপোনাৰ নাম", "phone": "মোবাইল নম্বৰ", "area": "অঞ্চল বা এলেকা", "address": "সম্পূৰ্ণ ঠিকনা", "need": "আপোনাক কি লাগে?", "n_repair": "মেৰামতি (কাম কৰা নাই)", "n_service": "চাৰ্ভিচ বা চাফাই", "n_install": "ইনষ্টলেচন", "n_amc": "AMC ভিজিট", "note": "আন কিবা (ব্ৰেণ্ড, মডেল, সমস্যা)", "send": "অনুৰোধ পঠাওক", "sending": "পঠিয়াই আছে…", "done": "অনুৰোধ পঠোৱা হ'ল", "doneSub": "চাৰ্ভিচ চেণ্টাৰে সোনকালে আপোনাক ফোন কৰিব। আপুনি এই পৃষ্ঠা বন্ধ কৰিব পাৰে।", "off": "এই বুকিং লিংক চালু নাই। অনুগ্ৰহ কৰি চাৰ্ভিচ চেণ্টাৰলৈ ফোন কৰক।", "e_name": "অনুগ্ৰহ কৰি আপোনাৰ নাম লিখক।", "e_phone": "অনুগ্ৰহ কৰি 10 অংকৰ মোবাইল নম্বৰ লিখক।", "e_address": "অনুগ্ৰহ কৰি অঞ্চল বা ঠিকনা লিখক।", "e_need": "অনুগ্ৰহ কৰি কি লাগে বাছক।", "e_busy": "আজি বহুত অনুৰোধ আহিছে। অনুগ্ৰহ কৰি চাৰ্ভিচ চেণ্টাৰলৈ ফোন কৰক।", "e_net": "পঠাব পৰা নগ'ল। ইণ্টাৰনেট চাই আকৌ চেষ্টা কৰক।", "privacy": "আপোনাৰ তথ্য কেৱল এই চাৰ্ভিচ চেণ্টাৰলৈ যায়, এই বুকিঙৰ বিষয়ে যোগাযোগৰ বাবে।"}, "or": {"title": "ସର୍ଭିସ ବୁକ କରନ୍ତୁ", "sub": "ଏହା ପୂରଣ କରନ୍ତୁ, ସମୟ ଠିକ କରିବାକୁ ସର୍ଭିସ ସେଣ୍ଟର ଆପଣଙ୍କୁ କଲ କରିବ।", "name": "ଆପଣଙ୍କ ନାମ", "phone": "ମୋବାଇଲ ନମ୍ବର", "area": "ଅଞ୍ଚଳ ବା ପଡ଼ା", "address": "ସମ୍ପୂର୍ଣ୍ଣ ଠିକଣା", "need": "ଆପଣଙ୍କୁ କ'ଣ ଦରକାର?", "n_repair": "ମରାମତି (କାମ କରୁନାହିଁ)", "n_service": "ସର୍ଭିସ ବା ସଫା", "n_install": "ଇନଷ୍ଟଲେସନ", "n_amc": "AMC ଭିଜିଟ", "note": "ଆଉ କିଛି (ବ୍ରାଣ୍ଡ, ମଡେଲ, ସମସ୍ୟା)", "send": "ଅନୁରୋଧ ପଠାନ୍ତୁ", "sending": "ପଠାଯାଉଛି…", "done": "ଅନୁରୋଧ ପଠାଗଲା", "doneSub": "ସର୍ଭିସ ସେଣ୍ଟର ଶୀଘ୍ର ଆପଣଙ୍କୁ କଲ କରିବ। ଆପଣ ଏହି ପୃଷ୍ଠା ବନ୍ଦ କରିପାରିବେ।", "off": "ଏହି ବୁକିଂ ଲିଙ୍କ ଚାଲୁ ନାହିଁ। ଦୟାକରି ସର୍ଭିସ ସେଣ୍ଟରକୁ କଲ କରନ୍ତୁ।", "e_name": "ଦୟାକରି ଆପଣଙ୍କ ନାମ ଲେଖନ୍ତୁ।", "e_phone": "ଦୟାକରି 10 ଅଙ୍କର ମୋବାଇଲ ନମ୍ବର ଲେଖନ୍ତୁ।", "e_address": "ଦୟାକରି ଅଞ୍ଚଳ ବା ଠିକଣା ଲେଖନ୍ତୁ।", "e_need": "ଦୟାକରି କ'ଣ ଦରକାର ବାଛନ୍ତୁ।", "e_busy": "ଆଜି ବହୁତ ଅନୁରୋଧ ଆସିସାରିଛି। ଦୟାକରି ସର୍ଭିସ ସେଣ୍ଟରକୁ କଲ କରନ୍ତୁ।", "e_net": "ପଠାଯାଇପାରିଲା ନାହିଁ। ଇଣ୍ଟରନେଟ ଦେଖି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।", "privacy": "ଆପଣଙ୍କ ତଥ୍ୟ କେବଳ ଏହି ସର୍ଭିସ ସେଣ୍ଟରକୁ ଯାଏ, ଏହି ବୁକିଂ ବିଷୟରେ ଯୋଗାଯୋଗ ପାଇଁ।"}, "ta": {"title": "சர்வீஸ் புக் செய்யுங்கள்", "sub": "இதை நிரப்புங்கள், நேரம் முடிவு செய்ய சர்வீஸ் சென்டர் உங்களை அழைக்கும்.", "name": "உங்கள் பெயர்", "phone": "மொபைல் எண்", "area": "பகுதி", "address": "முழு முகவரி", "need": "உங்களுக்கு என்ன தேவை?", "n_repair": "பழுது நீக்கம் (வேலை செய்யவில்லை)", "n_service": "சர்வீஸ் அல்லது சுத்தம்", "n_install": "நிறுவல்", "n_amc": "AMC வருகை", "note": "வேறு ஏதாவது (பிராண்ட், மாடல், பிரச்சனை)", "send": "கோரிக்கை அனுப்பு", "sending": "அனுப்புகிறது…", "done": "கோரிக்கை அனுப்பப்பட்டது", "doneSub": "சர்வீஸ் சென்டர் விரைவில் உங்களை அழைக்கும். இந்தப் பக்கத்தை மூடலாம்.", "off": "இந்த புக்கிங் லிங்க் இயங்கவில்லை. சர்வீஸ் சென்டரை அழையுங்கள்.", "e_name": "உங்கள் பெயரை எழுதுங்கள்.", "e_phone": "10 இலக்க மொபைல் எண்ணை எழுதுங்கள்.", "e_address": "பகுதி அல்லது முகவரியை எழுதுங்கள்.", "e_need": "என்ன தேவை என்பதைத் தேர்ந்தெடுங்கள்.", "e_busy": "இன்று அதிக கோரிக்கைகள் வந்துவிட்டன. சர்வீஸ் சென்டரை அழையுங்கள்.", "e_net": "அனுப்ப முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலுங்கள்.", "privacy": "உங்கள் விவரங்கள் இந்த புக்கிங் தொடர்பாக உங்களைத் தொடர்புகொள்ள இந்த சர்வீஸ் சென்டருக்கு மட்டுமே செல்லும்."}, "te": {"title": "సర్వీస్ బుక్ చేయండి", "sub": "ఇది నింపండి, సమయం నిర్ణయించడానికి సర్వీస్ సెంటర్ మీకు కాల్ చేస్తుంది.", "name": "మీ పేరు", "phone": "మొబైల్ నంబర్", "area": "ప్రాంతం", "address": "పూర్తి చిరునామా", "need": "మీకు ఏమి కావాలి?", "n_repair": "రిపేర్ (పనిచేయడం లేదు)", "n_service": "సర్వీస్ లేదా క్లీనింగ్", "n_install": "ఇన్‌స్టాలేషన్", "n_amc": "AMC విజిట్", "note": "ఇంకేమైనా (బ్రాండ్, మోడల్, సమస్య)", "send": "అభ్యర్థన పంపండి", "sending": "పంపుతోంది…", "done": "అభ్యర్థన పంపబడింది", "doneSub": "సర్వీస్ సెంటర్ త్వరలో మీకు కాల్ చేస్తుంది. మీరు ఈ పేజీ మూసివేయవచ్చు.", "off": "ఈ బుకింగ్ లింక్ పనిచేయడం లేదు. దయచేసి సర్వీస్ సెంటర్‌కు కాల్ చేయండి.", "e_name": "దయచేసి మీ పేరు రాయండి.", "e_phone": "దయచేసి 10 అంకెల మొబైల్ నంబర్ రాయండి.", "e_address": "దయచేసి ప్రాంతం లేదా చిరునామా రాయండి.", "e_need": "దయచేసి ఏమి కావాలో ఎంచుకోండి.", "e_busy": "ఈ రోజు చాలా అభ్యర్థనలు వచ్చాయి. దయచేసి సర్వీస్ సెంటర్‌కు కాల్ చేయండి.", "e_net": "పంపలేకపోయాం. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి.", "privacy": "మీ వివరాలు ఈ బుకింగ్ గురించి మిమ్మల్ని సంప్రదించడానికి ఈ సర్వీస్ సెంటర్‌కు మాత్రమే వెళ్తాయి."}, "kn": {"title": "ಸರ್ವಿಸ್ ಬುಕ್ ಮಾಡಿ", "sub": "ಇದನ್ನು ತುಂಬಿ, ಸಮಯ ನಿಗದಿಗೆ ಸರ್ವಿಸ್ ಸೆಂಟರ್ ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತದೆ.", "name": "ನಿಮ್ಮ ಹೆಸರು", "phone": "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ", "area": "ಪ್ರದೇಶ ಅಥವಾ ಬಡಾವಣೆ", "address": "ಪೂರ್ಣ ವಿಳಾಸ", "need": "ನಿಮಗೆ ಏನು ಬೇಕು?", "n_repair": "ರಿಪೇರಿ (ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ)", "n_service": "ಸರ್ವಿಸ್ ಅಥವಾ ಸ್ವಚ್ಛತೆ", "n_install": "ಅಳವಡಿಕೆ", "n_amc": "AMC ಭೇಟಿ", "note": "ಇನ್ನೇನಾದರೂ (ಬ್ರ್ಯಾಂಡ್, ಮಾಡೆಲ್, ಸಮಸ್ಯೆ)", "send": "ವಿನಂತಿ ಕಳುಹಿಸಿ", "sending": "ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…", "done": "ವಿನಂತಿ ಕಳುಹಿಸಲಾಗಿದೆ", "doneSub": "ಸರ್ವಿಸ್ ಸೆಂಟರ್ ಶೀಘ್ರದಲ್ಲೇ ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತದೆ. ಈ ಪುಟ ಮುಚ್ಚಬಹುದು.", "off": "ಈ ಬುಕಿಂಗ್ ಲಿಂಕ್ ಸಕ್ರಿಯವಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಸರ್ವಿಸ್ ಸೆಂಟರ್‌ಗೆ ಕರೆ ಮಾಡಿ.", "e_name": "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹೆಸರು ಬರೆಯಿರಿ.", "e_phone": "ದಯವಿಟ್ಟು 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಬರೆಯಿರಿ.", "e_address": "ದಯವಿಟ್ಟು ಪ್ರದೇಶ ಅಥವಾ ವಿಳಾಸ ಬರೆಯಿರಿ.", "e_need": "ದಯವಿಟ್ಟು ಏನು ಬೇಕು ಎಂದು ಆಯ್ಕೆಮಾಡಿ.", "e_busy": "ಇಂದು ಹಲವು ವಿನಂತಿಗಳು ಬಂದಿವೆ. ದಯವಿಟ್ಟು ಸರ್ವಿಸ್ ಸೆಂಟರ್‌ಗೆ ಕರೆ ಮಾಡಿ.", "e_net": "ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", "privacy": "ನಿಮ್ಮ ವಿವರಗಳು ಈ ಬುಕಿಂಗ್ ಕುರಿತು ಸಂಪರ್ಕಿಸಲು ಈ ಸರ್ವಿಸ್ ಸೆಂಟರ್‌ಗೆ ಮಾತ್ರ ಹೋಗುತ್ತವೆ."}, "ml": {"title": "സർവീസ് ബുക്ക് ചെയ്യുക", "sub": "ഇത് പൂരിപ്പിക്കുക, സമയം നിശ്ചയിക്കാൻ സർവീസ് സെന്റർ നിങ്ങളെ വിളിക്കും.", "name": "നിങ്ങളുടെ പേര്", "phone": "മൊബൈൽ നമ്പർ", "area": "സ്ഥലം", "address": "പൂർണ്ണ വിലാസം", "need": "നിങ്ങൾക്ക് എന്താണ് വേണ്ടത്?", "n_repair": "റിപ്പയർ (പ്രവർത്തിക്കുന്നില്ല)", "n_service": "സർവീസ് അല്ലെങ്കിൽ ക്ലീനിംഗ്", "n_install": "ഇൻസ്റ്റലേഷൻ", "n_amc": "AMC സന്ദർശനം", "note": "മറ്റെന്തെങ്കിലും (ബ്രാൻഡ്, മോഡൽ, പ്രശ്നം)", "send": "അഭ്യർത്ഥന അയയ്ക്കുക", "sending": "അയയ്ക്കുന്നു…", "done": "അഭ്യർത്ഥന അയച്ചു", "doneSub": "സർവീസ് സെന്റർ ഉടൻ നിങ്ങളെ വിളിക്കും. ഈ പേജ് അടയ്ക്കാം.", "off": "ഈ ബുക്കിംഗ് ലിങ്ക് സജീവമല്ല. ദയവായി സർവീസ് സെന്ററിനെ വിളിക്കുക.", "e_name": "ദയവായി നിങ്ങളുടെ പേര് എഴുതുക.", "e_phone": "ദയവായി 10 അക്ക മൊബൈൽ നമ്പർ എഴുതുക.", "e_address": "ദയവായി സ്ഥലമോ വിലാസമോ എഴുതുക.", "e_need": "ദയവായി എന്താണ് വേണ്ടതെന്ന് തിരഞ്ഞെടുക്കുക.", "e_busy": "ഇന്ന് ധാരാളം അഭ്യർത്ഥനകൾ വന്നു. ദയവായി സർവീസ് സെന്ററിനെ വിളിക്കുക.", "e_net": "അയയ്ക്കാനായില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.", "privacy": "നിങ്ങളുടെ വിവരങ്ങൾ ഈ ബുക്കിംഗിനെക്കുറിച്ച് ബന്ധപ്പെടാൻ ഈ സർവീസ് സെന്ററിലേക്ക് മാത്രമേ പോകൂ."}}, NAMES = {"en": "English", "hi": "हिन्दी", "mr": "मराठी", "pa": "ਪੰਜਾਬੀ", "gu": "ગુજરાતી", "bn": "বাংলা", "as": "অসমীয়া", "or": "ଓଡ଼ିଆ", "ta": "தமிழ்", "te": "తెలుగు", "kn": "ಕನ್ನಡ", "ml": "മലയാളം"};
+const code = (location.hash || '').replace(/^#/, '').trim();
+const $ = id => document.getElementById(id);
+let L = (navigator.language || 'en').slice(0, 2).toLowerCase(); try { L = localStorage.getItem('bkLang') || L; } catch (e) {}
+if (!TX[L]) L = 'en';
+let amc = true, state = 'load';
+const t = k => (TX[L] && TX[L][k]) || TX.en[k];
+function paint() {
+  document.documentElement.lang = L;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  document.title = t('title');
+  $('needs').innerHTML = '';
+  ['repair', 'service', 'install', 'amc'].filter(n => n !== 'amc' || amc).forEach(n => {
+    const lb = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span');
+    r.type = 'radio'; r.name = 'need'; r.value = n; s.textContent = t('n_' + n); lb.append(r, s); $('needs').append(lb);
+  });
+  if (state === 'off') $('off').textContent = t('off');
+  if (state === 'done') { $('done').textContent = t('done') + '. ' + t('doneSub'); }
+}
+const sel = $('lang');
+Object.keys(TX).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = NAMES[k]; if (k === L) o.selected = true; sel.append(o); });
+sel.onchange = () => { const keep = (document.querySelector('input[name=need]:checked') || {}).value; L = sel.value; try { localStorage.setItem('bkLang', L); } catch (e) {} paint(); if (keep) { const r = document.querySelector('input[name=need][value=' + keep + ']'); if (r) r.checked = true; } };
+async function rpc(fn, args) {
+  const r = await fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+function off() { state = 'off'; $('f').classList.add('hide'); $('sub').classList.add('hide'); paint(); }
+paint();
+if (!/^[0-9a-f]{18}$/.test(code)) off();
+else rpc('book_info', { p_code: code }).then(r => {
+  if (!r || !r.ok) return off();
+  $('centre').textContent = r.name || ''; amc = r.amc !== false; state = 'form'; $('f').classList.remove('hide'); paint();
+}).catch(() => { $('off').textContent = t('e_net'); });
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim(), need = (document.querySelector('input[name=need]:checked') || {}).value || '';
+  const ph = v('phone').replace(/\D/g, '').slice(-10), err = $('err');
+  if (v('name').length < 2) { err.textContent = t('e_name'); $('name').focus(); return; }
+  if (!/^[6-9]\d{9}$/.test(ph)) { err.textContent = t('e_phone'); $('phone').focus(); return; }
+  if (v('area').length < 2 && v('address').length < 5) { err.textContent = t('e_address'); $('area').focus(); return; }
+  if (!need) { err.textContent = t('e_need'); return; }
+  err.textContent = ''; const b = $('send'); b.disabled = true; b.textContent = t('sending');
+  try {
+    const r = await rpc('book_request', { p_code: code, p_name: v('name'), p_phone: ph, p_area: v('area'), p_address: v('address'), p_need: need, p_note: v('note'), p_lang: L });
+    if (r && r.ok) { state = 'done'; $('f').classList.add('hide'); $('sub').classList.add('hide'); $('done').classList.remove('hide'); paint(); return; }
+    const m = { name: 'e_name', phone: 'e_phone', address: 'e_address', need: 'e_need', busy: 'e_busy' }[r && r.reason];
+    if (r && r.reason === 'off') return off();
+    err.textContent = t(m || 'e_net');
+  } catch (x) { err.textContent = t('e_net'); }
+  b.disabled = false; b.textContent = t('send');
+};
+})();
+</script>
+</body>
+</html>
